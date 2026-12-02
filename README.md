@@ -1,6 +1,6 @@
 # Baseball Biomechanics Analysis
 
-This repository contains applied baseball biomechanics studies built with Python and Driveline Baseball's public [OpenBiomechanics Project](https://github.com/drivelineresearch/openbiomechanics). The analyses examine pitching sequencing, pitching release consistency, hitting posture, contact-point consistency, posture-change timing, hitting pelvis–torso rotation and uprighting onset, head movement and repeatability, delivery-phase profiles, swing-phase profiles, stride movement consistency, head/trunk/pelvis release-position repeatability, individual swing consistency profiles, lead-hand path shape through rotation, wrist-based estimates of barrel direction at contact, and lower-body movement strategies and ground reaction force estimation using raw and processed motion-capture, force-plate, and point-of-impact data.
+This repository contains applied baseball biomechanics studies built with Python and Driveline Baseball's public [OpenBiomechanics Project](https://github.com/drivelineresearch/openbiomechanics). The analyses examine pitching sequencing, pitching release consistency, hitting posture, contact-point consistency, posture-change timing, hitting pelvis–torso rotation and uprighting onset, head movement and repeatability, delivery-phase profiles, swing-phase profiles, stride movement consistency, head/trunk/pelvis release-position repeatability, individual swing consistency profiles, lead-hand path shape through rotation, wrist-based estimates of barrel direction at contact, marker-derived bat orientation and swing-plane repeatability, and lower-body movement strategies and ground reaction force estimation using raw and processed motion-capture, force-plate, and point-of-impact data.
 
 The purpose of the project is to turn biomechanical time-series data into interpretable measures that can support player evaluation, research, and player-development conversations.
 
@@ -29,6 +29,7 @@ The purpose of the project is to turn biomechanical time-series data into interp
 | Similar Velocity, Different Deliveries | How far apart are the delivery profiles of pitchers with similar fastball velocity relative to variation across their own pitches? | Pitching joint angles, metadata, and POI metrics | [View notebook](notebooks/pitching/21_fastball_delivery_styles.ipynb) |
 | Contact Depth and Hand Position at Impact | How much does contact depth vary within a hitter-session, and how does hand depth change when contact is farther forward? | Hitting landmarks, metadata, and HitTrax | [View notebook](notebooks/hitting/22_contact_point_stability.ipynb) |
 | Lead-Wrist Motion and Barrel Direction at Contact | How much does lead-wrist motion improve estimates of measured barrel direction for held-out hitters? | Hitting wrist/hip landmarks, metadata, POI metrics, and HitTrax | [View notebook](notebooks/hitting/23_hand_path_barrel_direction.ipynb) |
+| Vertical Bat Angle, Swing Plane & Mechanical Repeatability | Can body mechanics estimate bat orientation and relative swing changes, and does wrist-plane repeatability reflect distal bat-path repeatability? | Hitting C3D bat/wrist markers, landmarks, joint angles, metadata, POI and HitTrax | [View notebook](notebooks/hitting/24_vertical_bat_angle.ipynb) |
 
 ## Key Findings
 
@@ -212,6 +213,18 @@ See the [study guide](docs/separation_bat_speed.md) for definitions, matched com
 - On 515 swings with valid HitTrax impact coordinates, adding wrist features to impact depth and height reduced horizontal MAE by 0.95° (95% conditional interval 0.38° to 1.54°). The vertical gain was 0.21° (−0.10° to 0.50°). Late wrist direction accounted for most of the wrist-only gain, with uncertain additional value from early depth and vertical drop.
 - The same-hitter overlay marks the final 20 ms and draws the measured barrel direction as an arrow at each wrist endpoint. The wrist rose into contact on both swings while the barrel descended on the deeper-contact swing. The analysis uses lab-tracked wrist and hip landmarks with an annotated contact time.
 
+### 24. Vertical Bat Angle, Swing Plane & Mechanical Repeatability
+
+- The final Version 3.1 run examined 687 dynamic C3D files, accepted 655 marker-derived bat references and retained 654 swings from 96 hitters. The directed axis from Marker1 to the midpoint of Markers2/3 estimates longitudinal bat elevation; it is not an independently calibrated centerline or attack angle.
+- Hitter-held-out absolute MAE was 5.792° for the population baseline, 5.678° for shoulder-to-wrist orientation, 4.442° for wrist kinematics and 4.343° for upper-body geometry plus wrist kinematics. The incremental absolute benefit of upper-body information over wrist kinematics alone remains uncertain.
+- Across three repeated grouped evaluations, averaged held-out full-model predictions reduced pairwise swing-change MAE from 4.363° to 2.325°. The paired improvement over wrist-only predictions was 0.445° (conditional 95% interval 0.333° to 0.551°; equal session weighting within hitter for the paired comparison). Direction agreement was 93.1% for observed changes of at least 2° and 97.0% for changes of at least 5°. These are retrospective, dependent-pair comparisons conditional on reference change magnitude.
+- Global and hip-relative wrist/distal-bat plane differences averaged 12.60° and 15.11° respectively; within-session tilt correlations were near zero. Wrist-plane consistency did not reliably substitute for distal bat-path consistency. The distal midpoint is a bat-end proxy, not the official Statcast swing-path tilt.
+- Reported location improved individual leave-one-swing-out prediction by 0.726° on average (conditional interval 0.482° to 0.995°), but location and impact fields are highly coupled. Neither an ideal consistency level nor a causal performance benefit was established.
+- Idealized 2D projection models retained useful predictive information. The 120 Hz side-view model with randomized frame phase and 10 mm simulated noise had absolute MAE of 4.875° versus 5.815° for its matched baseline. Known contact timing and metric scale are assumed; real camera footage and pose tracking were not validated.
+- The executed 11-cell code-only notebook retains tables and five figures. Run All regenerates an interactive two-swing animation and evidence summary. Fifteen measurement and validation tests passed in the reviewed local run.
+
+See the [study guide](docs/vertical_bat_angle.md) for measurement definitions, model validation, final results, limitations and setup.
+
 ## Repository Structure
 
 ```text
@@ -240,7 +253,8 @@ baseball-biomechanics-analysis/
 │       ├── 19_rotation_onset_orientation.ipynb
 │       ├── 20_separation_bat_speed.ipynb
 │       ├── 22_contact_point_stability.ipynb
-│       └── 23_hand_path_barrel_direction.ipynb
+│       ├── 23_hand_path_barrel_direction.ipynb
+│       └── 24_vertical_bat_angle.ipynb
 ├── src/
 │   └── obp_utils.py
 ├── data/
@@ -292,6 +306,8 @@ Study 21 runs independently. It reuses local Dataset v1 pitching joint angles, m
 Study 22 reuses Dataset v1 hitting landmarks, metadata, and HitTrax files or downloads missing inputs. The notebook includes executed tables and three figures. Run All writes CSVs and a run manifest under `results/contact_point_stability/` and plots under `figures/contact_point_stability/`.
 
 Study 23 reuses Dataset v1 hitting landmarks, metadata, POI metrics, and HitTrax files or downloads missing inputs. The code-only notebook includes executed tables and two figures. Run All writes per-swing features, held-out predictions, sensitivity results, figures, and a run manifest under `results/hand_path_barrel_direction/`.
+
+Study 24 reuses Dataset v1 hitting C3Ds, landmarks, joint angles, metadata, POI metrics and HitTrax or downloads missing official inputs. The final Version 3.1 notebook contains only code cells, with executed outputs retained. Run All generates audits, grouped predictions, camera and timing sensitivities, a research summary and an interactive HTML report under `results/vertical_bat_angle_v31/`, and figures under `figures/vertical_bat_angle_v31/`. Run its tests with `python -m unittest discover -s tests -p test_vertical_bat_angle.py -v`. See [the study guide](docs/vertical_bat_angle.md).
 
 ## Methods and Interpretation
 

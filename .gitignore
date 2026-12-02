@@ -264,3 +264,9 @@ figures/separation_bat_speed/
 # Contact point stability generated outputs
 results/contact_point_stability/
 figures/contact_point_stability/
+
+# Study 24 local outputs and diagnostic files
+results/vertical_bat_angle*/
+figures/vertical_bat_angle*/
+study24*_results.zip
+audit_study24_bat_markers.py

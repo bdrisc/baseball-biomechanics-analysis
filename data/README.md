@@ -171,3 +171,13 @@ on both segment peak rates. Refitted hitter bootstraps, paired contrasts, omissi
 checks and design diagnostics remain local generated outputs. The notebook retains
 its executed final evidence summary and rebuilds an HTML report with supporting
 appendices on Run All.
+
+## Vertical Bat Angle, Swing Plane & Mechanical Repeatability (Study 24)
+
+Version 3.1 requires hitting `landmarks.csv`, `joint_angles.csv`, `metadata.csv`, `poi_metrics.csv`, `hittrax.csv` and dynamic C3Ds extracted under `data/raw/hitting/c3d/` from the official `hitting_c3d.zip` Dataset v1 asset. The notebook downloads missing inputs, verifies official archives and records input hashes. It reuses existing local files when available. Set `STUDY24_AUTO_DOWNLOAD=0` for local-only execution.
+
+The processed joint-angle file has no `bat_angle_y` field; the body predictors use torso angles and anatomical landmarks. Bat-axis elevation is calculated from raw Marker1 toward the midpoint of Marker2/Marker3 (positive upward). C3D file suffixes are not assumed to match processed swing IDs: candidate matching checks hitter, session, side, sample count, time grid and bilateral wrist-marker trajectories. Ambiguous, duplicate or poor-quality references are audited.
+
+The primary predictor window is the last 40 ms before annotated contact; the reference requires a complete final 100 ms marker window. Hitter-held-out models never use bat markers as body-only predictors. Additional-marker rotation and timing-offset comparisons assess measurement sensitivity, not exact centerline accuracy. The distal midpoint is not the calibrated sweet spot. HitTrax location fields are analyzed with the documented handedness convention and audited against impact coordinates; they are not assumed independent.
+
+Results, raw hashes and the local `swing_profiles.html` report are written to `results/vertical_bat_angle_v31/`, plots to `figures/vertical_bat_angle_v31/`. These files and raw inputs are excluded from Git. See [the study guide](../docs/vertical_bat_angle.md).
