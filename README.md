@@ -1,6 +1,6 @@
 # Baseball Biomechanics Analysis
 
-This repository contains applied baseball biomechanics studies built with Python and Driveline Baseball's public [OpenBiomechanics Project](https://github.com/drivelineresearch/openbiomechanics). The analyses examine pitching sequencing, pitching release consistency, hitting posture, contact-point consistency, posture-change timing, hitting pelvis–torso rotation and uprighting onset, head movement and repeatability, delivery-phase profiles, swing-phase profiles, stride movement consistency, head/trunk/pelvis release-position repeatability, individual swing consistency profiles, lead-hand path shape through rotation, wrist-based estimates of barrel direction at contact, marker-derived bat orientation and swing-plane repeatability, and lower-body movement strategies and ground reaction force estimation using raw and processed motion-capture, force-plate, and point-of-impact data.
+This repository contains applied baseball biomechanics studies built with Python and Driveline Baseball's public [OpenBiomechanics Project](https://github.com/drivelineresearch/openbiomechanics). The analyses examine pitching sequencing, pitching release consistency, hitting posture, contact-point consistency, posture-change timing, hitting pelvis–torso rotation and uprighting onset, head movement and repeatability, delivery-phase profiles, swing-phase profiles, stride movement consistency, head/trunk/pelvis release-position repeatability, individual swing consistency profiles, lead-hand path shape through rotation, wrist-based estimates of barrel direction at contact, marker-derived bat orientation and swing-plane repeatability, rotational sequencing and hand speed, and lower-body movement strategies and ground reaction force estimation using raw and processed motion-capture, force-plate, and point-of-impact data.
 
 The purpose of the project is to turn biomechanical time-series data into interpretable measures that can support player evaluation, research, and player-development conversations.
 
@@ -30,6 +30,7 @@ The purpose of the project is to turn biomechanical time-series data into interp
 | Contact Depth and Hand Position at Impact | How much does contact depth vary within a hitter-session, and how does hand depth change when contact is farther forward? | Hitting landmarks, metadata, and HitTrax | [View notebook](notebooks/hitting/22_contact_point_stability.ipynb) |
 | Lead-Wrist Motion and Barrel Direction at Contact | How much does lead-wrist motion improve estimates of measured barrel direction for held-out hitters? | Hitting wrist/hip landmarks, metadata, POI metrics, and HitTrax | [View notebook](notebooks/hitting/23_hand_path_barrel_direction.ipynb) |
 | Vertical Bat Angle, Swing Plane & Mechanical Repeatability | Can body mechanics estimate bat orientation and relative swing changes, and does wrist-plane repeatability reflect distal bat-path repeatability? | Hitting C3D bat/wrist markers, landmarks, joint angles, metadata, POI and HitTrax | [View notebook](notebooks/hitting/24_vertical_bat_angle.ipynb) |
+| Rotational Sequencing, Hand Speed & Exit Velocity | Do rotation and hand-speed magnitudes or peak timing explain bat speed and exit velocity, and how stable are the measures? | Hitting joint angles, angular velocities, hand/hip landmarks, metadata, POI and HitTrax | [View notebook](notebooks/hitting/25_rotational_sequencing.ipynb) |
 
 ## Key Findings
 
@@ -225,6 +226,17 @@ See the [study guide](docs/separation_bat_speed.md) for definitions, matched com
 
 See the [study guide](docs/vertical_bat_angle.md) for measurement definitions, model validation, final results, limitations and setup.
 
+### 25. Rotational Sequencing, Hand Speed & Exit Velocity
+
+- The final Version 2 run retained 640 of 677 swings from 97 of 98 hitters. The primary hand-speed measure is the global linear velocity magnitude of the midpoint of both hand joint centers, not bat speed or hand angular velocity. Published forward axial pelvis and torso rates supply rotation peaks.
+- Hitter-held-out contact bat-speed MAE was 3.400 mph for body/bat controls, 2.776 mph with peak hand speed, and 2.677 mph with rotation and hand-speed features. Adding peak hand speed reduced MAE by 0.624 mph (paired conditional 95% interval 0.330 to 0.920). Adding timing to the rotation-and-hand model increased MAE by 0.035 mph (improvement interval -0.054 to -0.018).
+- On 606 matched swings from 95 hitters, a 1 m/s greater peak hand speed within hitter-sessions was associated with 3.362 mph greater contact bat speed, 3.266 mph greater Blast-measured speed, and 2.294 mph greater exit velocity, adjusting for plant-to-contact duration. Their hitter-clustered intervals excluded zero. The matched Blast prediction gain from peak hand speed was 0.378 mph (conditional interval 0.129 to 0.620).
+- Across eight plant-window processing methods, median peak timing ranges were 2.3 ms for pelvis, 2.3 ms for torso and 14.0 ms for hands. Hands peaked consistently later than torso in 404 of 640 swings; 199 were method-sensitive. The estimated hand speed at contact varied materially by processing method, whereas peak hand-speed ranks and predictive gains were comparatively robust.
+- Selected similar-speed hitter pairs illustrate contrasting rotation magnitudes without establishing compensation. Conditioning exit velocity prediction on contact bat speed and incoming pitch speed left no clear incremental benefit from the mechanical features (MAE improvement -0.023 mph, conditional interval -0.164 to +0.115). Peak order does not establish energy transfer, a causal pathway or an ideal sequence.
+- The final ten-cell code-only notebook retains five figures and executed tables. Run All regenerates a self-contained interactive swing report, timing and endpoint audits, grouped validation and an evidence summary.
+
+See the [study guide](docs/rotational_sequencing.md) for definitions, results, validation, limitations and setup.
+
 ## Repository Structure
 
 ```text
@@ -254,7 +266,8 @@ baseball-biomechanics-analysis/
 │       ├── 20_separation_bat_speed.ipynb
 │       ├── 22_contact_point_stability.ipynb
 │       ├── 23_hand_path_barrel_direction.ipynb
-│       └── 24_vertical_bat_angle.ipynb
+│       ├── 24_vertical_bat_angle.ipynb
+│       └── 25_rotational_sequencing.ipynb
 ├── src/
 │   └── obp_utils.py
 ├── data/
@@ -308,6 +321,8 @@ Study 22 reuses Dataset v1 hitting landmarks, metadata, and HitTrax files or dow
 Study 23 reuses Dataset v1 hitting landmarks, metadata, POI metrics, and HitTrax files or downloads missing inputs. The code-only notebook includes executed tables and two figures. Run All writes per-swing features, held-out predictions, sensitivity results, figures, and a run manifest under `results/hand_path_barrel_direction/`.
 
 Study 24 reuses Dataset v1 hitting C3Ds, landmarks, joint angles, metadata, POI metrics and HitTrax or downloads missing official inputs. The final Version 3.1 notebook contains only code cells, with executed outputs retained. Run All generates audits, grouped predictions, camera and timing sensitivities, a research summary and an interactive HTML report under `results/vertical_bat_angle_v31/`, and figures under `figures/vertical_bat_angle_v31/`. Run its tests with `python -m unittest discover -s tests -p test_vertical_bat_angle.py -v`. See [the study guide](docs/vertical_bat_angle.md).
+
+Study 25 is a standalone, ten-cell code-only hitting notebook with the Version 2 executed outputs retained. It reuses or downloads Dataset v1 joint angles, angular velocities, landmarks, metadata, POI metrics and optional HitTrax pitch speed. Run All generates local results and the interactive `rotational_sequencing.html` report under `results/rotational_sequencing_v2/`, plus figures under `figures/rotational_sequencing_v2/`. Analytical measurement checks run inside the notebook. See [the study guide](docs/rotational_sequencing.md).
 
 ## Methods and Interpretation
 
